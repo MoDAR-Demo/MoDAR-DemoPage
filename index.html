@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MoDAR-1.7B · Real-Time Streaming &amp; Multi-Prompt Motion Generation Demo</title>
+  <link rel="stylesheet" href="./styles.css?v=20270128v3" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three/build/three.module.js",
+        "three/addons/": "./vendor/three/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Studio Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-badge">MoDAR</div>
+        <div>
+          <h1>MoDAR-1.7B · Real-Time Streaming Motion Demo</h1>
+          <p class="subtitle">2.28B Monolithic Streaming Motion Foundation Model · 16-Frame Causal Chunks · SwitchFT + CausalPP (W=12)</p>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <div class="mode-switch" role="tablist" aria-label="Viewport Mode">
+          <button id="btnModeVideo" class="seg-btn active" type="button">🎬 Pre-Rendered Showcase</button>
+          <button id="btnMode3D" class="seg-btn" type="button">🧊 Interactive 3D Viewport</button>
+        </div>
+
+        <div class="api-bar">
+          <span id="apiStatusPill" class="status-pill offline">⚪ Live GPU Offline · Video Showcase</span>
+          <input id="apiUrlInput" class="api-url-input" type="text" value="" placeholder="Auto-syncing live GPU endpoint..." title="Live GPU Inference API URL" />
+          <button id="btnCheckApi" class="ghost-btn" type="button">Connect</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Character Switcher Strip -->
+    <section class="char-strip" aria-label="Character Rig">
+      <div class="char-strip-label">Character Rig</div>
+      <div id="charButtons" class="char-buttons"></div>
+      <label class="upload-glb-btn" title="Load any local Mixamo or Blender Rigify rigged .glb/.gltf model">
+        <span>📁 Load Custom .glb</span>
+        <input id="glbFileInput" type="file" accept=".glb,.gltf" hidden />
+      </label>
+      <div id="retargetBadge" class="retarget-badge" title="SMPL-22 retargeting status">Studio Clay Ready</div>
+    </section>
+
+    <!-- Main Workspace -->
+    <main class="workspace">
+      <!-- Left: Stage + Timeline + Presets -->
+      <section class="stage-column">
+        <div class="viewport-card">
+          <div id="stage3d" class="stage-layer hidden"></div>
+          <video id="offlineVideo" class="stage-layer" playsinline muted preload="auto"></video>
+
+          <!-- Overlay Prompt Subtitle HUD -->
+          <div id="stageHud" class="stage-hud">
+            <div class="hud-top">
+              <span id="hudTag" class="hud-tag">Pre-Rendered Showcase · Studio Clay Mannequin</span>
+              <span id="hudSwitchFlash" class="hud-switch hidden">⚡ PROMPT SWITCH</span>
+            </div>
+            <div id="hudPromptBox" class="hud-prompt-box">
+              <div id="hudPromptEn" class="hud-prompt-en">Loading preset...</div>
+            </div>
+          </div>
+
+          <div id="stageLoading" class="stage-loading hidden">
+            <div class="spinner"></div>
+            <span id="stageLoadingText">Loading character rig...</span>
+          </div>
+        </div>
+
+        <!-- Playback & Color-Coded Prompt-Switch Timeline -->
+        <div class="timeline-card">
+          <div class="timeline-controls">
+            <button id="btnPlayPause" class="ctrl-btn primary" type="button">⏸ Pause</button>
+            <button id="btnLoop" class="ctrl-btn active" type="button">🔁 Loop</button>
+            <select id="speedSelect" class="ctrl-select" aria-label="Playback Speed">
+              <option value="0.5">0.5×</option>
+              <option value="1" selected>1.0×</option>
+              <option value="1.5">1.5×</option>
+            </select>
+            <button id="btnFollowCam" class="ctrl-btn active" type="button">🎥 Follow Cam</button>
+            <button id="btnResetCam" class="ctrl-btn" type="button">🧭 Reset View</button>
+            <span id="timeReadout" class="time-readout">0.0s / 0.0s</span>
+          </div>
+          <div id="timelineBar" class="timeline-bar" title="Click to seek">
+            <div id="timelineSegments" class="timeline-segments"></div>
+            <div id="timelineHead" class="timeline-head"></div>
+          </div>
+          <div id="timelineLegend" class="timeline-legend"></div>
+        </div>
+
+        <!-- Presets Selector -->
+        <div class="presets-card">
+          <div class="presets-header">
+            <div class="preset-tabs">
+              <button id="tabSingle" class="tab-btn active" type="button">Single-Prompt Generation (4)</button>
+              <button id="tabSwitch" class="tab-btn" type="button">Multi-Prompt Continuous Switching (4)</button>
+            </div>
+            <span class="preset-hint">Generated by official default <code>MoDAR-1.7B (SwitchFT + CausalPP)</code></span>
+          </div>
+          <div id="presetGrid" class="preset-grid"></div>
+        </div>
+      </section>
+
+      <!-- Right: Reviewer Live Inference Console -->
+      <aside class="console-column">
+        <div class="console-card">
+          <div class="console-header">
+            <h2>Reviewer Live Inference Console</h2>
+            <span id="consoleModeTag" class="mini-tag offline">OFFLINE</span>
+          </div>
+
+          <div id="offlineNotice" class="offline-notice">
+            <strong>Live Cloud GPU Backend Currently Offline</strong>
+            <p>When the cloud GPU backend is offline or resetting, pre-rendered <b>Studio Clay Mannequin</b> videos play automatically. Click any character rig above to enter the <b>Interactive 3D Viewport</b> immediately (orbit, zoom, slow-motion, and seek).</p>
+            <p class="cmd-label">This page automatically polls the live endpoint every 12s and unlocks custom prompt streaming as soon as the cloud GPU comes online.</p>
+          </div>
+
+          <div id="liveConsoleBody" class="live-console-body disabled">
+            <div class="live-tabs">
+              <button id="liveTabSingle" class="tab-btn active" type="button">Single Prompt</button>
+              <button id="liveTabSwitch" class="tab-btn" type="button">Multi-Stage Switch</button>
+            </div>
+
+            <!-- Single Prompt Live Panel -->
+            <div id="liveSinglePanel" class="live-panel">
+              <label class="field-label" for="singlePromptInput">Text Prompt (English)</label>
+              <textarea id="singlePromptInput" rows="3" placeholder="e.g. a person walks forward briskly, turns around, and waves with their right hand."></textarea>
+              <div class="chip-row">
+                <button class="chip" type="button" data-prompt="a person walks forward briskly, turns around, and waves with their right hand.">Walk &amp; Wave</button>
+                <button class="chip" type="button" data-prompt="a person performs a martial arts spinning kick and lands in a fighting stance.">Spinning Kick</button>
+                <button class="chip" type="button" data-prompt="a person jumps forward joyfully and claps both hands above their head.">Jump &amp; Clap</button>
+              </div>
+              <div class="form-row">
+                <label class="inline-check">
+                  <input id="autoLengthCheck" type="checkbox" checked />
+                  Auto-Predict Duration (No-Oracle)
+                </label>
+                <div class="dur-control">
+                  <span>Duration</span>
+                  <input id="singleDurInput" type="number" min="2.1" max="10.0" step="0.5" value="5.3" disabled />
+                  <span>s</span>
+                </div>
+              </div>
+              <button id="btnRunSingle" class="run-btn" type="button">🚀 Stream Live Motion</button>
+            </div>
+
+            <!-- Multi Prompt Live Panel -->
+            <div id="liveSwitchPanel" class="live-panel hidden">
+              <div id="switchSegList" class="switch-seg-list"></div>
+              <div class="seg-actions">
+                <button id="btnAddSeg" class="ghost-btn" type="button">+ Add Stage</button>
+                <button id="btnResetSegs" class="ghost-btn" type="button">Reset Example</button>
+              </div>
+              <button id="btnRunSwitch" class="run-btn" type="button">⚡ Stream Multi-Prompt Switch</button>
+            </div>
+
+            <!-- Mid-Stream Live Prompt Injection -->
+            <div class="midstream-box">
+              <label class="field-label" for="midstreamInput">🔥 Live Mid-Stream Prompt Override (SE(2) Re-Anchored)</label>
+              <div class="midstream-row">
+                <input id="midstreamInput" type="text" placeholder="Type next action to inject seamlessly from current pose..." />
+                <button id="btnMidstreamSwitch" class="accent-btn" type="button">Inject Now</button>
+              </div>
+            </div>
+
+            <button id="btnStopStream" class="stop-btn hidden" type="button">⏹ Stop Stream</button>
+          </div>
+
+          <!-- Telemetry Cards -->
+          <div class="telemetry-grid">
+            <div class="tel-card">
+              <span class="tel-label">First-Chunk Latency</span>
+              <span id="telFirstChunk" class="tel-val">-- ms</span>
+            </div>
+            <div class="tel-card">
+              <span class="tel-label">Switch Latency</span>
+              <span id="telSwitchLat" class="tel-val">-- ms</span>
+            </div>
+            <div class="tel-card">
+              <span class="tel-label">Stream Throughput</span>
+              <span id="telFps" class="tel-val">-- FPS</span>
+            </div>
+            <div class="tel-card">
+              <span class="tel-label">Emitted Chunks (16f)</span>
+              <span id="telChunks" class="tel-val">0</span>
+            </div>
+          </div>
+
+          <div class="model-facts">
+            <div><span>Architecture</span><b>2.28B Monolithic (No External Text Encoder)</b></div>
+            <div><span>C1 / C2 Switch Peak Jerk</span><b>214.8 / 192.9 m/s³ (#1)</b></div>
+            <div><span>UTMR / MS-272 FID</span><b>0.0092 / 0.0190 (#1)</b></div>
+            <div><span>Inference VRAM / Peak Speed</span><b>9.40 GiB · 567 FPS</b></div>
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <script type="module" src="./app.js?v=20270128v3"></script>
+</body>
+</html>

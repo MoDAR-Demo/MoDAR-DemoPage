@@ -1,0 +1,224 @@
+{
+  "model": "MoDAR-1.7B (Default: SwitchFT + CausalPP W=12, floor_y=0.0)",
+  "fps": 30.0,
+  "presets": [
+    {
+      "id": "single_walk_turn",
+      "title": "Walk Forward, Turn & Return",
+      "category": "single",
+      "fps": 30.0,
+      "num_frames": 128,
+      "duration_s": 4.27,
+      "num_switches": 0,
+      "segments": [
+        {
+          "index": 0,
+          "start_frame": 0,
+          "end_frame": 128,
+          "prompt": "A person walks forward briskly with natural arm swings, turns around smoothly, and walks back."
+        }
+      ],
+      "motion_url": "./assets/motions/single_walk_turn.json",
+      "video_url": "./assets/videos/single_walk_turn.mp4"
+    },
+    {
+      "id": "single_kungfu_kick",
+      "title": "Martial Arts Front Kick & Guard",
+      "category": "single",
+      "fps": 30.0,
+      "num_frames": 112,
+      "duration_s": 3.73,
+      "num_switches": 0,
+      "segments": [
+        {
+          "index": 0,
+          "start_frame": 0,
+          "end_frame": 112,
+          "prompt": "A person steps into stance, performs a crisp forward martial arts kick at waist height, and returns cleanly to a balanced stance."
+        }
+      ],
+      "motion_url": "./assets/motions/single_kungfu_kick.json",
+      "video_url": "./assets/videos/single_kungfu_kick.mp4"
+    },
+    {
+      "id": "single_house_dance",
+      "title": "Hip-Hop Dance Groove & Footwork",
+      "category": "single",
+      "fps": 30.0,
+      "num_frames": 144,
+      "duration_s": 4.8,
+      "num_switches": 0,
+      "segments": [
+        {
+          "index": 0,
+          "start_frame": 0,
+          "end_frame": 144,
+          "prompt": "A person dances energetically with lively rhythmic hip-hop footwork, grooves, and expressive arm movements."
+        }
+      ],
+      "motion_url": "./assets/motions/single_house_dance.json",
+      "video_url": "./assets/videos/single_house_dance.mp4"
+    },
+    {
+      "id": "single_ballet_spin",
+      "title": "Graceful Full Spin & Poised Stop",
+      "category": "single",
+      "fps": 30.0,
+      "num_frames": 96,
+      "duration_s": 3.2,
+      "num_switches": 0,
+      "segments": [
+        {
+          "index": 0,
+          "start_frame": 0,
+          "end_frame": 96,
+          "prompt": "A person performs one graceful full 360-degree spin with flowing open arms and finishes standing still facing forward."
+        }
+      ],
+      "motion_url": "./assets/motions/single_ballet_spin.json",
+      "video_url": "./assets/videos/single_ballet_spin.mp4"
+    },
+    {
+      "id": "switch_sprint_wave_turn",
+      "title": "Jog Forward \u2192 Wave Hello \u2192 Turn & Walk",
+      "category": "switch",
+      "fps": 30.0,
+      "num_frames": 240,
+      "duration_s": 8.0,
+      "num_switches": 2,
+      "segments": [
+        {
+          "index": 0,
+          "start_frame": 0,
+          "end_frame": 80,
+          "prompt": "A person jogs forward briskly with a natural arm swing."
+        },
+        {
+          "index": 1,
+          "start_frame": 80,
+          "end_frame": 144,
+          "prompt": "A person slows down and waves hello warmly with their right hand."
+        },
+        {
+          "index": 2,
+          "start_frame": 144,
+          "end_frame": 240,
+          "prompt": "A person turns around smoothly and walks forward with a natural stride."
+        }
+      ],
+      "motion_url": "./assets/motions/switch_sprint_wave_turn.json",
+      "video_url": "./assets/videos/switch_sprint_wave_turn.mp4"
+    },
+    {
+      "id": "switch_clap_grab_jacks",
+      "title": "Brisk Walk \u2192 Bodyweight Squats \u2192 Jumping Jacks",
+      "category": "switch",
+      "fps": 30.0,
+      "num_frames": 256,
+      "duration_s": 8.53,
+      "num_switches": 2,
+      "segments": [
+        {
+          "index": 0,
+          "start_frame": 0,
+          "end_frame": 80,
+          "prompt": "A person walks forward briskly with a natural arm swing."
+        },
+        {
+          "index": 1,
+          "start_frame": 80,
+          "end_frame": 160,
+          "prompt": "A person performs steady bodyweight squats with both arms extended forward."
+        },
+        {
+          "index": 2,
+          "start_frame": 160,
+          "end_frame": 256,
+          "prompt": "A person performs energetic jumping jacks with wide arm swings."
+        }
+      ],
+      "motion_url": "./assets/motions/switch_clap_grab_jacks.json",
+      "video_url": "./assets/videos/switch_clap_grab_jacks.mp4"
+    },
+    {
+      "id": "switch_throw_jacks_walk",
+      "title": "Athletic Throw \u2192 Victory Cheer \u2192 Turn & Walk",
+      "category": "switch",
+      "fps": 30.0,
+      "num_frames": 240,
+      "duration_s": 8.0,
+      "num_switches": 2,
+      "segments": [
+        {
+          "index": 0,
+          "start_frame": 0,
+          "end_frame": 80,
+          "prompt": "A person steps forward dynamically and throws a ball overhand with their right arm."
+        },
+        {
+          "index": 1,
+          "start_frame": 80,
+          "end_frame": 144,
+          "prompt": "A person raises both arms high in a joyful victory cheer."
+        },
+        {
+          "index": 2,
+          "start_frame": 144,
+          "end_frame": 240,
+          "prompt": "A person turns around smoothly and walks forward with a natural arm swing."
+        }
+      ],
+      "motion_url": "./assets/motions/switch_throw_jacks_walk.json",
+      "video_url": "./assets/videos/switch_throw_jacks_walk.mp4"
+    },
+    {
+      "id": "switch_6stage_continuous",
+      "title": "6-Stage Continuous Switch (15.5s)",
+      "category": "switch",
+      "fps": 30.0,
+      "num_frames": 464,
+      "duration_s": 15.47,
+      "num_switches": 5,
+      "segments": [
+        {
+          "index": 0,
+          "start_frame": 0,
+          "end_frame": 80,
+          "prompt": "A person walks forward steadily with a natural arm swing."
+        },
+        {
+          "index": 1,
+          "start_frame": 80,
+          "end_frame": 144,
+          "prompt": "A person slows down and waves hello warmly with their right hand."
+        },
+        {
+          "index": 2,
+          "start_frame": 144,
+          "end_frame": 208,
+          "prompt": "A person performs a smooth bodyweight squat with arms extended forward and rises back up."
+        },
+        {
+          "index": 3,
+          "start_frame": 208,
+          "end_frame": 288,
+          "prompt": "A person bows forward deeply at the waist and rises back upright."
+        },
+        {
+          "index": 4,
+          "start_frame": 288,
+          "end_frame": 352,
+          "prompt": "A person sidesteps laterally and returns smoothly to a balanced stance."
+        },
+        {
+          "index": 5,
+          "start_frame": 352,
+          "end_frame": 464,
+          "prompt": "A person turns around smoothly and walks forward with a natural stride."
+        }
+      ],
+      "motion_url": "./assets/motions/switch_6stage_continuous.json",
+      "video_url": "./assets/videos/switch_6stage_continuous.mp4"
+    }
+  ]
+}
